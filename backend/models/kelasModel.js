@@ -67,6 +67,14 @@ export async function daftarUrlLampiranKelas(idKelas) {
   return [...materiRows, ...pengumpulanRows].map((row) => row.url).filter(Boolean);
 }
 
+export async function daftarIdMateriKelas(idKelas) {
+  const [rows] = await db.query(
+    'SELECT id_materi FROM materi_kelas WHERE id_kelas = ?',
+    [idKelas],
+  );
+  return rows.map((r) => r.id_materi);
+}
+
 export async function hapusKelas(idKelas, idDosen) {
   const [result] = await db.query(
     'DELETE FROM kelas WHERE id_kelas = ? AND id_dosen = ?',

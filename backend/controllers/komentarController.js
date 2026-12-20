@@ -1,4 +1,5 @@
 import * as komentarService from '../services/komentarService.js';
+import { namaRoomKomentar } from '../socket/komentarSocket.js';
 
 export async function daftarKomentarMateri(req, res, next) {
   try {
@@ -22,31 +23,10 @@ export async function kirimKomentarMateri(req, res, next) {
       idMahasiswa,
       req.body,
     );
-    res.status(201).json(data);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function daftarKomentarPengumpulanDosen(req, res, next) {
-  try {
-    const data = await komentarService.getKomentarDariPengumpulanDosen(
-      req.user,
-      req.params.idPengumpulan,
-    );
-    res.json(data);
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function kirimKomentarPengumpulanDosen(req, res, next) {
-  try {
-    const data = await komentarService.kirimKomentarDariPengumpulanDosen(
-      req.user,
-      req.params.idPengumpulan,
-      req.body,
-    );
+    const io = req.app.get('io');
+    if (io && data) {
+      io.to(namaRoomKomentar(data.id_materi, data.id_mahasiswa)).emit('komentar:pesan', data);
+    }
     res.status(201).json(data);
   } catch (err) {
     next(err);

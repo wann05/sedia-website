@@ -11,7 +11,7 @@ const menuItems = [
   { label: 'Forum Diskusi', to: '/dosen/forum', icon: MessagesSquare },
 ];
 
-export default function SidebarDosen() {
+export default function SidebarDosen({ onTutupDrawer }) {
   const { daftarKelas } = useKelas();
   const [modalOpen, setModalOpen] = useState(false);
 
@@ -21,6 +21,7 @@ export default function SidebarDosen() {
         menuItems={menuItems}
         kelasList={daftarKelas}
         onTambahKelas={() => setModalOpen(true)}
+        onTutupDrawer={onTutupDrawer}
       />
       <FormKelasModal open={modalOpen} onClose={() => setModalOpen(false)} />
     </>

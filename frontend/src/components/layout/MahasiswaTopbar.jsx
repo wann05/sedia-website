@@ -12,7 +12,7 @@ export default function MahasiswaTopbar() {
       <div className="flex items-center gap-3">
         <Sun size={26} strokeWidth={1.25} className="shrink-0 text-neutral-900" aria-hidden="true" />
         <div>
-          <p className="text-lg font-medium leading-none text-neutral-900">SEDIA</p>
+          <p className="text-lg font-bold tracking-tight leading-none text-neutral-900">SEDIA</p>
           <p className="mt-1 text-xs text-neutral-500">Portal Mahasiswa</p>
         </div>
       </div>

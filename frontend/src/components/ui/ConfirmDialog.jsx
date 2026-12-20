@@ -22,7 +22,7 @@ export default function ConfirmDialog({
           <Button variant="secondary" onClick={onClose} disabled={loading}>
             {cancelLabel}
           </Button>
-          <Button variant="primary" onClick={onConfirm} disabled={confirmDisabled || loading}>
+          <Button variant="primary" className="min-w-[118px]" onClick={onConfirm} disabled={confirmDisabled || loading}>
             {loading ? 'Memproses...' : confirmLabel}
           </Button>
         </>

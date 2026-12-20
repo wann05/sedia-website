@@ -66,7 +66,10 @@ export async function getDetailKelas(idDosen, idKelas) {
 
 export async function hapusKelas(idDosen, idKelas) {
   const kelas = await pastikanKelasMilikDosen(idKelas, idDosen);
-  const daftarUrl = await kelasModel.daftarUrlLampiranKelas(kelas.id_kelas);
+  const [daftarUrl, daftarIdMateri] = await Promise.all([
+    kelasModel.daftarUrlLampiranKelas(kelas.id_kelas),
+    kelasModel.daftarIdMateriKelas(kelas.id_kelas),
+  ]);
 
   const terhapus = await kelasModel.hapusKelas(kelas.id_kelas, idDosen);
   if (!terhapus) {
@@ -74,7 +77,7 @@ export async function hapusKelas(idDosen, idKelas) {
   }
 
   await hapusDaftarBerkas(daftarUrl);
-  return { ok: true };
+  return { ok: true, id_kelas: kelas.id_kelas, daftarIdMateri };
 }
 
 export async function getAnggotaKelas(idDosen, idKelas) {
@@ -91,6 +94,7 @@ export async function keluarkanMahasiswa(idDosen, idKelas, idMahasiswa) {
     throw new AppError('Mahasiswa tidak terdaftar di kelas ini', 404, 'NOT_FOUND');
   }
 
+  const daftarIdMateri = await kelasModel.daftarIdMateriKelas(kelas.id_kelas);
   await kelasModel.keluarkanMahasiswa(kelas.id_kelas, mahasiswaId);
-  return { ok: true, id_user: anggota.id_user };
+  return { ok: true, id_user: anggota.id_user, id_mahasiswa: mahasiswaId, daftarIdMateri };
 }

@@ -7,6 +7,8 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
 import ToggleTabs from '../../components/ui/ToggleTabs';
+import TombolKembali from '../../components/ui/TombolKembali';
+import { useAnimasiAwal } from '../../hooks/useAnimasiAwal';
 import {
   getDetailKelas,
   getMateriKelas,
@@ -32,6 +34,7 @@ export default function KelolaMateri() {
   const [targetHapus, setTargetHapus] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState('');
+  const animasiAwal = useAnimasiAwal(!loading && items.length > 0);
 
   useEffect(() => {
     queueMicrotask(() => setTipe(searchParams.get('tipe') === 'tugas' ? 'tugas' : 'materi'));
@@ -86,13 +89,16 @@ export default function KelolaMateri() {
     <>
       <Card className="p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-normal text-neutral-900">{kelas?.nama_kelas || 'Kelola Materi'}</h1>
-            {kelas ? (
-              <p className="mt-1 text-sm text-neutral-500">
-                {kelas.kode_kelas} · {kelas.semester} · {kelas.tahun_ajaran}
-              </p>
-            ) : null}
+          <div className="flex items-start gap-3">
+            <TombolKembali fallback="/dosen/materi" />
+            <div>
+              <h1 className="text-2xl font-semibold text-neutral-900">{kelas?.nama_kelas || 'Kelola Materi'}</h1>
+              {kelas ? (
+                <p className="mt-1 text-sm text-neutral-500">
+                  {kelas.kode_kelas} · {kelas.semester} · {kelas.tahun_ajaran}
+                </p>
+              ) : null}
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <ToggleTabs tabs={TABS} value={tipe} onChange={changeTipe} />
@@ -115,9 +121,13 @@ export default function KelolaMateri() {
               description={tipe === 'tugas' ? 'Tambahkan tugas pertama untuk kelas ini.' : 'Tambahkan materi pertama untuk kelas ini.'}
             />
           ) : (
-            <div className="divide-y divide-neutral-200">
-              {items.map((item) => (
-                <div key={item.id_materi} className="flex flex-wrap items-start justify-between gap-4 py-5">
+            <div key={tipe} className="anim-fade divide-y divide-neutral-200">
+              {items.map((item, index) => (
+                <div
+                  key={item.id_materi}
+                  style={animasiAwal ? { '--stagger': Math.min(index, 7) } : undefined}
+                  className={`${animasiAwal ? 'anim-butir ' : ''}flex flex-wrap items-start justify-between gap-4 py-5 transition-colors duration-150 hover:bg-neutral-50/70`}
+                >
                   <div className="min-w-0 flex-1">
                     <p className="font-medium text-neutral-900">{item.judul}</p>
                     {item.deskripsi ? (
@@ -167,7 +177,7 @@ export default function KelolaMateri() {
           )}
         </div>
 
-        {actionError ? <p className="mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{actionError}</p> : null}
+        {actionError ? <p className="anim-fade mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{actionError}</p> : null}
       </Card>
 
       <ConfirmDialog

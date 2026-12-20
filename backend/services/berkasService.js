@@ -6,7 +6,7 @@ import AppError from '../utils/AppError.js';
 /**
  * Mengubah URL relatif berkas di database menjadi path absolut yang aman di dalam uploadDir.
  */
-function resolveAmanDiUploadDir(urlRelatif) {
+export function resolveAmanDiUploadDir(urlRelatif) {
   const teks = String(urlRelatif || '')
     .replaceAll('\\', '/')
     .replace(/^\/+/, '')
@@ -79,7 +79,7 @@ export async function kirimUnduhan(res, urlRelatif, namaFileAsli) {
   try {
     await fs.access(target);
   } catch {
-    throw new AppError('Berkas tidak ditemukan di server', 404, 'NOT_FOUND');
+    throw new AppError('Berkas tidak tersedia di server', 404, 'NOT_FOUND');
   }
 
   const namaUnduhan = namaFileAman(namaFileAsli);

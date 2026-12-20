@@ -9,6 +9,8 @@ import LoadingBlock from '../../components/ui/LoadingBlock';
 import SearchInput from '../../components/ui/SearchInput';
 import StatusBadge from '../../components/ui/StatusBadge';
 import ToggleTabs from '../../components/ui/ToggleTabs';
+import TombolKembali from '../../components/ui/TombolKembali';
+import { useAnimasiAwal } from '../../hooks/useAnimasiAwal';
 import { getPengumpulanTugas } from '../../services/dosenService';
 import { formatTanggalWaktu, statusPengumpulan } from '../../utils/format';
 
@@ -27,6 +29,7 @@ export default function DaftarPengumpulan() {
   const [error, setError] = useState(null);
   const [tab, setTab] = useState('sudah');
   const [query, setQuery] = useState('');
+  const animasiAwal = useAnimasiAwal(!loading && (sudah.length > 0 || belum.length > 0));
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -77,12 +80,15 @@ export default function DaftarPengumpulan() {
   return (
     <Card className="p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-normal text-neutral-900">{tugas.judul}</h1>
-          <p className="mt-2 flex items-center gap-1.5 text-sm text-neutral-500">
-            <CalendarDays size={14} aria-hidden="true" />
-            Deadline {formatTanggalWaktu(tugas.deadline)}
-          </p>
+        <div className="flex items-start gap-3">
+          <TombolKembali fallback={`/dosen/pengumpulan/${idKelas}`} />
+          <div>
+            <h1 className="text-2xl font-semibold text-neutral-900">{tugas.judul}</h1>
+            <p className="mt-2 flex items-center gap-1.5 text-sm text-neutral-500">
+              <CalendarDays size={14} aria-hidden="true" />
+              Deadline {formatTanggalWaktu(tugas.deadline)}
+            </p>
+          </div>
         </div>
         <ToggleTabs tabs={TABS} value={tab} onChange={setTab} />
       </div>
@@ -97,7 +103,7 @@ export default function DaftarPengumpulan() {
         />
       </div>
 
-      <div className="mt-5 divide-y divide-neutral-200">
+      <div key={tab} className="anim-fade mt-5 divide-y divide-neutral-200">
         {filtered.length === 0 ? (
           <EmptyState
             icon={ClipboardCheck}
@@ -105,7 +111,7 @@ export default function DaftarPengumpulan() {
             description={query.trim() ? 'Coba kata kunci lain.' : undefined}
           />
         ) : (
-          filtered.map((m) => {
+          filtered.map((m, index) => {
             const isSudah = tab === 'sudah';
             const konten = (
               <>
@@ -137,19 +143,12 @@ export default function DaftarPengumpulan() {
               </>
             );
 
-            if (!isSudah) {
-              return (
-                <div key={m.id_mahasiswa} className="flex flex-wrap items-center gap-4 py-4">
-                  {konten}
-                </div>
-              );
-            }
-
             return (
               <div
-                key={`${m.id_mahasiswa}-${m.id_pengumpulan}`}
+                key={isSudah ? `${m.id_mahasiswa}-${m.id_pengumpulan}` : m.id_mahasiswa}
                 role="button"
                 tabIndex={0}
+                style={animasiAwal ? { '--stagger': Math.min(index, 7) } : undefined}
                 onClick={() => navigate(`/dosen/pengumpulan/${idKelas}/${idMateri}/${m.id_mahasiswa}`)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
@@ -157,7 +156,7 @@ export default function DaftarPengumpulan() {
                     navigate(`/dosen/pengumpulan/${idKelas}/${idMateri}/${m.id_mahasiswa}`);
                   }
                 }}
-                className="flex cursor-pointer flex-wrap items-center gap-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+                className={`${animasiAwal ? 'anim-butir ' : ''}flex cursor-pointer flex-wrap items-center gap-4 py-4 transition-colors duration-150 hover:bg-neutral-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900`}
               >
                 {konten}
               </div>

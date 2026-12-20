@@ -90,7 +90,7 @@ export default function ForumTab({ idKelas, jumlahAnggota = 0 }) {
       header={(
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-2xl font-normal text-neutral-900">Forum Diskusi</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900">Forum Diskusi</h2>
             <p className="mt-1 text-sm text-neutral-500">Diskusi bersama dosen dan teman sekelas.</p>
           </div>
           <div className="flex items-center gap-2 text-sm text-neutral-500">
@@ -109,7 +109,7 @@ export default function ForumTab({ idKelas, jumlahAnggota = 0 }) {
       timeFormat="jam"
       emptyTitle="Belum ada pesan"
       emptyDescription="Jadilah yang pertama berdiskusi di kelas ini."
-      className="flex min-h-[520px] flex-col p-5 sm:p-8"
+      className="anim-fade flex min-h-[520px] flex-col p-5 sm:p-8"
       listClassName="min-h-[320px] flex-1 space-y-4 overflow-y-auto py-6 pr-1"
       headerClassName="border-b border-neutral-200 pb-5"
       footerClassName="border-t border-neutral-200 pt-5"

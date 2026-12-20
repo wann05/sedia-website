@@ -42,7 +42,7 @@ export default function GabungKelasModal({ open, onClose, onJoined }) {
       footer={(
         <>
           <Button variant="secondary" onClick={onClose} disabled={loading}>Batal</Button>
-          <Button type="submit" form="form-gabung-kelas" disabled={!kode.trim() || loading}>
+          <Button type="submit" form="form-gabung-kelas" className="min-w-[138px]" disabled={!kode.trim() || loading}>
             {loading ? 'Menghubungkan...' : 'Gabung'}
           </Button>
         </>
@@ -58,10 +58,10 @@ export default function GabungKelasModal({ open, onClose, onJoined }) {
           onChange={(e) => setKode(e.target.value)}
           placeholder="Contoh: BD24B2"
           autoFocus
-          className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+          className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-200 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
         />
         <p className="mt-2 text-xs leading-5 text-neutral-500">Masukkan kode yang dibagikan dosen pengampu.</p>
-        {error ? <p className="mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p> : null}
+        {error ? <p className="anim-fade mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p> : null}
       </form>
     </Modal>
   );

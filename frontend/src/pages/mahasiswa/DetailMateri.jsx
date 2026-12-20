@@ -1,11 +1,12 @@
-import { ArrowLeft, Download, FileText } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import Avatar from '../../components/ui/Avatar';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
+import TombolKembali from '../../components/ui/TombolKembali';
 import { unduhBerkas } from '../../services/api';
 import { getMateriMahasiswa } from '../../services/mahasiswaService';
 import { formatTanggalWaktu } from '../../utils/format';
@@ -23,7 +24,7 @@ export default function DetailMateri() {
     try {
       await unduhBerkas(`/lampiran/materi/${file.id_file ?? file.id_lampiran}`, file.nama_file);
     } catch (err) {
-      setDownloadError(err.message || 'Gagal mengunduh berkas.');
+      setDownloadError(err.message || 'Berkas tidak tersedia di server');
     }
   };
 
@@ -57,21 +58,19 @@ export default function DetailMateri() {
   }
 
   return (
-    <div className="space-y-5">
-      <Link to={`/mahasiswa/kelas/${materi.id_kelas}`} className="inline-flex">
-        <Button variant="ghost" size="sm">
-          <ArrowLeft size={15} aria-hidden="true" />
-          Kembali ke Kelas
-        </Button>
-      </Link>
-
+    <div className="anim-fade space-y-5">
       <Card className="p-5 sm:p-8">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600">Materi</span>
-          <span className="text-sm text-neutral-500">Dibuat {formatTanggalWaktu(materi.created_at)}</span>
+        <div className="flex items-start gap-3">
+          <TombolKembali fallback={`/mahasiswa/kelas/${materi.id_kelas}?tab=semua`} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600">Materi</span>
+              <span className="text-sm text-neutral-500">Dibuat {formatTanggalWaktu(materi.created_at)}</span>
+            </div>
+            <h1 className="mt-4 text-2xl font-semibold text-neutral-900 sm:text-3xl">{materi.judul}</h1>
+            <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-neutral-600">{materi.deskripsi || '-'}</p>
+          </div>
         </div>
-        <h1 className="mt-4 text-2xl font-normal text-neutral-900 sm:text-3xl">{materi.judul}</h1>
-        <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-neutral-600">{materi.deskripsi || '-'}</p>
 
         <div className="mt-6 flex items-center gap-3 border-t border-neutral-200 pt-5">
           <Avatar nama={materi.dosen?.nama} />
@@ -83,7 +82,7 @@ export default function DetailMateri() {
       </Card>
 
       <Card className="p-5 sm:p-8">
-        <h2 className="text-2xl font-normal text-neutral-900">Lampiran Materi</h2>
+        <h2 className="text-2xl font-semibold text-neutral-900">Lampiran Materi</h2>
         <div className="mt-5 divide-y divide-neutral-200 rounded-2xl border border-neutral-200">
           {materi.lampiran?.length ? (
             materi.lampiran.map((file) => (
@@ -100,7 +99,7 @@ export default function DetailMateri() {
             <p className="px-4 py-5 text-sm text-neutral-500">Tidak ada lampiran.</p>
           )}
         </div>
-        {downloadError ? <p className="mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{downloadError}</p> : null}
+        {downloadError ? <p className="anim-fade mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{downloadError}</p> : null}
       </Card>
     </div>
   );

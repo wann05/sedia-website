@@ -181,21 +181,26 @@ export function simpanPenilaian(id_pengumpulan, payload) {
   );
 }
 
-export function getKomentarPribadi(id_pengumpulan) {
+export function getKomentarPribadi(id_materi, id_mahasiswa) {
   return maybeMock(
-    () => mockDb.getKomentarPribadi(id_pengumpulan),
+    () => mockDb.getKomentarPribadi(id_materi, id_mahasiswa),
     async () => {
-      const { data } = await api.get(`/dosen/pengumpulan/${id_pengumpulan}/komentar`);
+      const { data } = await api.get(`/materi/${id_materi}/komentar`, {
+        params: { id_mahasiswa },
+      });
       return data;
     },
   );
 }
 
-export function kirimKomentarPribadi(id_pengumpulan, isi_komentar) {
+export function kirimKomentarPribadi(id_materi, id_mahasiswa, isi_komentar) {
   return maybeMock(
-    () => mockDb.kirimKomentarPribadi(id_pengumpulan, isi_komentar),
+    () => mockDb.kirimKomentarPribadi(id_materi, id_mahasiswa, isi_komentar),
     async () => {
-      const { data } = await api.post(`/dosen/pengumpulan/${id_pengumpulan}/komentar`, { isi_komentar });
+      const { data } = await api.post(`/materi/${id_materi}/komentar`, {
+        id_mahasiswa,
+        isi_komentar,
+      });
       return data;
     },
   );

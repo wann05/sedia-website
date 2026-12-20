@@ -5,6 +5,8 @@ import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
+import TombolKembali from '../../components/ui/TombolKembali';
+import { useAnimasiAwal } from '../../hooks/useAnimasiAwal';
 import { getDetailKelas, getTugasKelas } from '../../services/dosenService';
 import { formatTanggalWaktu } from '../../utils/format';
 
@@ -15,6 +17,7 @@ export default function DaftarTugas() {
   const [tugas, setTugas] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const animasiAwal = useAnimasiAwal(!loading && tugas.length > 0);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -41,12 +44,17 @@ export default function DaftarTugas() {
 
   return (
     <Card className="p-6 sm:p-8">
-      <h1 className="text-2xl font-normal text-neutral-900">
-        {kelas ? `Pengumpulan Tugas · ${kelas.nama_kelas}` : 'Pengumpulan Tugas'}
-      </h1>
-      {kelas ? (
-        <p className="mt-1 text-sm text-neutral-500">{kelas.kode_kelas} · {kelas.semester} · {kelas.tahun_ajaran}</p>
-      ) : null}
+      <div className="flex items-start gap-3">
+        <TombolKembali fallback="/dosen/pengumpulan" />
+        <div>
+          <h1 className="text-2xl font-semibold text-neutral-900">
+            {kelas ? `Pengumpulan Tugas · ${kelas.nama_kelas}` : 'Pengumpulan Tugas'}
+          </h1>
+          {kelas ? (
+            <p className="mt-1 text-sm text-neutral-500">{kelas.kode_kelas} · {kelas.semester} · {kelas.tahun_ajaran}</p>
+          ) : null}
+        </div>
+      </div>
 
       <div className="mt-6">
         {loading ? (
@@ -56,18 +64,19 @@ export default function DaftarTugas() {
         ) : tugas.length === 0 ? (
           <EmptyState icon={ClipboardCheck} title="Belum ada tugas" description="Belum ada tugas yang dibuat untuk kelas ini." />
         ) : (
-          <div className="divide-y divide-neutral-200">
-            {tugas.map((item) => (
+          <div className="anim-fade divide-y divide-neutral-200">
+            {tugas.map((item, index) => (
               <button
                 key={item.id_materi}
                 type="button"
+                style={animasiAwal ? { '--stagger': Math.min(index, 7) } : undefined}
                 onClick={() => navigate(`/dosen/pengumpulan/${idKelas}/${item.id_materi}`)}
-                className="group flex w-full flex-wrap items-center justify-between gap-4 py-5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+                className={`${animasiAwal ? 'anim-butir ' : ''}group flex w-full flex-wrap items-center justify-between gap-4 py-5 text-left transition-colors duration-150 hover:bg-neutral-50/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900`}
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className="truncate font-medium text-neutral-900 group-hover:text-black">{item.judul}</p>
-                    <ArrowRight size={15} className="shrink-0 text-neutral-400 group-hover:text-neutral-900" aria-hidden="true" />
+                    <ArrowRight size={15} className="shrink-0 text-neutral-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-neutral-900" aria-hidden="true" />
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-500">
                     <span className="flex items-center gap-1.5">

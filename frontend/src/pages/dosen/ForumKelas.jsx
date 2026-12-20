@@ -6,6 +6,7 @@ import Badge from '../../components/ui/Badge';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
+import TombolKembali from '../../components/ui/TombolKembali';
 import { useAuth } from '../../context/useAuth';
 import { getDetailKelas, getPesanForum, kirimPesanForum } from '../../services/dosenService';
 import { buatSocketForum, tambahPesanUnik } from '../../services/socket';
@@ -102,9 +103,12 @@ export default function ForumKelas() {
       icon={MessagesSquare}
       header={(
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-normal text-neutral-900">{kelas.nama_kelas}</h1>
-            <p className="mt-1 text-sm text-neutral-500">Forum Diskusi</p>
+          <div className="flex items-start gap-3">
+            <TombolKembali fallback="/dosen/forum" />
+            <div>
+              <h1 className="text-2xl font-semibold text-neutral-900">{kelas.nama_kelas}</h1>
+              <p className="mt-1 text-sm text-neutral-500">Forum Diskusi</p>
+            </div>
           </div>
           <div className="flex items-center gap-2 text-sm text-neutral-500">
             Anggota
@@ -123,7 +127,7 @@ export default function ForumKelas() {
       timeFormat="jam"
       emptyTitle="Belum ada pesan"
       emptyDescription="Jadilah yang pertama berdiskusi di kelas ini."
-      className="flex min-h-[calc(100vh-9rem)] flex-col p-5 sm:p-8"
+      className="anim-fade flex min-h-[calc(100vh-9rem)] flex-col p-5 sm:p-8"
       listClassName="min-h-[320px] flex-1 space-y-4 overflow-y-auto py-6 pr-1"
       headerClassName="border-b border-neutral-200 pb-5"
       footerClassName="border-t border-neutral-200 pt-5"

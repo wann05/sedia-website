@@ -11,7 +11,9 @@ import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
 import Modal from '../../components/ui/Modal';
 import SearchInput from '../../components/ui/SearchInput';
+import TombolKembali from '../../components/ui/TombolKembali';
 import { useKelas } from '../../context/useKelas';
+import { useAnimasiAwal } from '../../hooks/useAnimasiAwal';
 import {
   getAnggotaKelas,
   getDetailKelas,
@@ -35,6 +37,7 @@ export default function DetailKelas() {
   const [namaKonfirmasi, setNamaKonfirmasi] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState('');
+  const animasiAwal = useAnimasiAwal(!loading && anggota.length > 0);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -125,22 +128,25 @@ export default function DetailKelas() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="anim-fade space-y-5">
       <Card className="p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-normal text-neutral-900">{kelas.nama_kelas}</h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-500">
-              <span className="flex items-center gap-1.5">
-                <Hash size={14} aria-hidden="true" />
-                {kelas.kode_kelas}
-                <CopyButton value={kelas.kode_kelas} label="Salin kode kelas" />
-              </span>
-              <span>{kelas.semester} · {kelas.tahun_ajaran}</span>
-              <span className="flex items-center gap-1.5">
-                <CalendarDays size={14} aria-hidden="true" />
-                Dibuat {formatTanggal(kelas.created_at)}
-              </span>
+          <div className="flex min-w-0 items-start gap-3">
+            <TombolKembali fallback="/dosen/kelas" />
+            <div className="min-w-0">
+              <h1 className="truncate text-2xl font-semibold text-neutral-900">{kelas.nama_kelas}</h1>
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-neutral-500">
+                <span className="flex items-center gap-1.5">
+                  <Hash size={14} aria-hidden="true" />
+                  {kelas.kode_kelas}
+                  <CopyButton value={kelas.kode_kelas} label="Salin kode kelas" />
+                </span>
+                <span>{kelas.semester} · {kelas.tahun_ajaran}</span>
+                <span className="flex items-center gap-1.5">
+                  <CalendarDays size={14} aria-hidden="true" />
+                  Dibuat {formatTanggal(kelas.created_at)}
+                </span>
+              </div>
             </div>
           </div>
           <Button variant="danger" onClick={() => setHapusOpen(true)}>
@@ -153,7 +159,7 @@ export default function DetailKelas() {
       <Card className="p-6 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-3">
-            <h2 className="text-2xl font-normal text-neutral-900">Anggota Kelas</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900">Anggota Kelas</h2>
             <Badge>{kelas.jumlah_anggota ?? anggota.length}</Badge>
           </div>
           <SearchInput
@@ -173,8 +179,12 @@ export default function DetailKelas() {
               description={query.trim() ? 'Coba kata kunci lain.' : 'Bagikan kode kelas agar mahasiswa dapat bergabung.'}
             />
           ) : (
-            filteredAnggota.map((m) => (
-              <div key={m.id_mahasiswa} className="flex flex-wrap items-center gap-4 py-4">
+            filteredAnggota.map((m, index) => (
+              <div
+                key={m.id_mahasiswa}
+                style={animasiAwal ? { '--stagger': Math.min(index, 7) } : undefined}
+                className={`${animasiAwal ? 'anim-butir ' : ''}flex flex-wrap items-center gap-4 py-4 transition-colors duration-150 hover:bg-neutral-50/60`}
+              >
                 <Avatar nama={m.nama} size="lg" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium text-neutral-900">{m.nama}</p>
@@ -200,7 +210,7 @@ export default function DetailKelas() {
         </div>
 
         {actionError && !hapusOpen && !targetKeluarkan ? (
-          <p className="mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{actionError}</p>
+          <p className="anim-fade mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{actionError}</p>
         ) : null}
       </Card>
 
@@ -237,6 +247,7 @@ export default function DetailKelas() {
             </Button>
             <Button
               onClick={handleHapus}
+              className="min-w-[126px]"
               disabled={namaKonfirmasi !== kelas.nama_kelas || actionLoading}
             >
               {actionLoading ? 'Menghapus...' : 'Hapus Kelas'}
@@ -256,12 +267,12 @@ export default function DetailKelas() {
               id="konfirmasi_nama_kelas"
               value={namaKonfirmasi}
               onChange={(e) => setNamaKonfirmasi(e.target.value)}
-              className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+              className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 transition-colors duration-200 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
               placeholder={kelas.nama_kelas}
               autoComplete="off"
             />
           </div>
-          {actionError ? <p className="rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{actionError}</p> : null}
+          {actionError ? <p className="anim-fade rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{actionError}</p> : null}
         </div>
       </Modal>
     </div>

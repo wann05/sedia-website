@@ -5,6 +5,10 @@ import Card from '../ui/Card';
 import EmptyState from '../ui/EmptyState';
 import { formatJam, formatTanggalPemisah, formatTanggalWaktu, isSameDay } from '../../utils/format';
 
+function idPesan(item) {
+  return item?.id_komentar ?? item?.id_pesan;
+}
+
 // Komponen chat bersama untuk forum kelas dan komentar pribadi.
 export default function ChatThread({
   messages = [],
@@ -23,8 +27,7 @@ export default function ChatThread({
   sendLabel = 'Kirim',
   showSendIcon = false,
   kirimDenganEnter = false,
-  showDateSeparator = false,
-  timeFormat = 'waktu',
+  showDateSeparator = true,
   emptyTitle = 'Belum ada pesan',
   emptyDescription = 'Mulai percakapan.',
   className = 'flex min-h-[520px] flex-col p-6 sm:p-8',
@@ -35,11 +38,25 @@ export default function ChatThread({
   errorPlacement = 'before-footer',
 }) {
   const [draft, setDraft] = useState('');
+  const [riwayatAwalIds] = useState(() => new Set(messages.map(idPesan)));
+  const sudahGulirAwalRef = useRef(false);
   const areaRef = useRef(null);
 
   useEffect(() => {
     const el = areaRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+
+    if (!sudahGulirAwalRef.current) {
+      sudahGulirAwalRef.current = true;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    });
   }, [messages.length]);
 
   const handleKirim = async () => {
@@ -63,7 +80,7 @@ export default function ChatThread({
         <div className={headerClassName}>
           <div className="flex items-center gap-2">
             <Icon size={18} className="text-neutral-700" aria-hidden="true" />
-            <h2 className="text-2xl font-normal text-neutral-900">{title}</h2>
+            <h2 className="text-2xl font-semibold text-neutral-900">{title}</h2>
           </div>
           {description ? <p className="mt-1 text-sm text-neutral-500">{description}</p> : null}
         </div>
@@ -77,13 +94,16 @@ export default function ChatThread({
             const tampilPemisah = showDateSeparator && (!tanggalTerakhir || !isSameDay(tanggalTerakhir, item.created_at));
             tanggalTerakhir = item.created_at;
             const milikSaya = item.id_user === currentUserId;
+            const pesanBaru = !riwayatAwalIds.has(idPesan(item));
+            const animClass = pesanBaru ? (milikSaya ? 'chat-anim-kanan' : 'chat-anim-kiri') : '';
             const bubbleClass = milikSaya
               ? 'bg-neutral-900 text-white'
               : 'border border-neutral-200 bg-white text-neutral-900';
-            const metaClass = milikSaya ? 'text-neutral-300' : 'text-neutral-500';
+            const namaClass = milikSaya ? 'text-neutral-300' : 'text-neutral-600';
+            const waktuClass = milikSaya ? 'text-neutral-400' : 'text-neutral-400';
 
             return (
-              <div key={item.id_komentar || item.id_pesan} className="space-y-4">
+              <div key={idPesan(item)} className="space-y-4">
                 {tampilPemisah ? (
                   <div className="flex items-center gap-3">
                     <div className="h-px flex-1 bg-neutral-200" />
@@ -92,15 +112,11 @@ export default function ChatThread({
                   </div>
                 ) : null}
                 <div className={`flex ${milikSaya ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`${bubbleClassName} rounded-2xl px-4 py-3 ${bubbleClass}`}>
-                    <div className={`flex flex-wrap items-center gap-2 text-xs ${metaClass}`}>
-                      <span className="font-medium">{item.nama}</span>
-                      <span>·</span>
-                      <span>{item.role}</span>
-                    </div>
-                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{item.isi_komentar || item.isi_pesan}</p>
-                    <p className="mt-2 text-[11px] text-neutral-400" title={formatTanggalWaktu(item.created_at)}>
-                      {timeFormat === 'jam' ? formatJam(item.created_at) : formatTanggalWaktu(item.created_at)}
+                  <div className={`${bubbleClassName} ${animClass} rounded-2xl px-4 py-3 ${bubbleClass}`}>
+                    <p className={`text-xs font-medium ${namaClass}`}>{item.nama}</p>
+                    <p className="mt-1.5 whitespace-pre-wrap text-sm leading-6">{item.isi_komentar || item.isi_pesan}</p>
+                    <p className={`mt-1.5 text-right text-[11px] ${waktuClass}`} title={formatTanggalWaktu(item.created_at)}>
+                      {formatJam(item.created_at)}
                     </p>
                   </div>
                 </div>
@@ -111,10 +127,10 @@ export default function ChatThread({
       </div>
 
       {error && errorPlacement === 'after-list' ? (
-        <p className="mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p>
+        <p className="anim-fade mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p>
       ) : null}
       {error && errorPlacement === 'before-footer' ? (
-        <p className="mb-3 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p>
+        <p className="anim-fade mb-3 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p>
       ) : null}
 
       <div className={footerClassName}>
@@ -136,7 +152,7 @@ export default function ChatThread({
               }
             }}
             placeholder={placeholder}
-            className="w-full resize-none rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+            className="w-full resize-none rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-200 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
           />
           <Button onClick={handleKirim} disabled={!draft.trim() || sending} aria-label={sendLabel}>
             {showSendIcon ? <Send size={16} aria-hidden="true" /> : null}

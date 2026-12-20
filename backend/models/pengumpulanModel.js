@@ -106,21 +106,24 @@ export async function daftarLampiranPengumpulan(idPengumpulan, conn = db) {
   return rows;
 }
 
-export async function cariDetailPengumpulanDosen(idMateri, idMahasiswa) {
+export async function cariProfilMahasiswaDiTugas(idKelas, idMateri, idMahasiswa) {
   const [rows] = await db.query(
-    `SELECT pt.id_pengumpulan, pt.id_materi, pt.id_mahasiswa, pt.status,
-            pt.waktu_pengumpulan, pt.catatan_mahasiswa, pt.created_at, pt.updated_at,
-            pn.nilai, pn.catatan_dosen, pn.tanggal AS dinilai_pada,
-            m.id_user, m.nama, m.nim, m.angkatan, u.email
-     FROM pengumpulan_tugas pt
-     JOIN mahasiswa m ON m.id_mahasiswa = pt.id_mahasiswa
+    `SELECT m.id_mahasiswa, m.id_user, m.nama, m.nim, m.angkatan, u.email,
+            (pk.id_peserta_kelas IS NOT NULL) AS masih_anggota
+     FROM mahasiswa m
      JOIN users u ON u.id_user = m.id_user
-     LEFT JOIN penilaian pn ON pn.id_pengumpulan = pt.id_pengumpulan
-     WHERE pt.id_materi = ? AND pt.id_mahasiswa = ? AND pt.status = 'dikumpulkan'
+     LEFT JOIN peserta_kelas pk ON pk.id_kelas = ? AND pk.id_mahasiswa = m.id_mahasiswa
+     WHERE m.id_mahasiswa = ?
+       AND (
+         pk.id_peserta_kelas IS NOT NULL
+         OR EXISTS (SELECT 1 FROM pengumpulan_tugas pt WHERE pt.id_materi = ? AND pt.id_mahasiswa = m.id_mahasiswa)
+         OR EXISTS (SELECT 1 FROM komentar_pribadi kp WHERE kp.id_materi = ? AND kp.id_mahasiswa = m.id_mahasiswa)
+       )
      LIMIT 1`,
-    [idMateri, idMahasiswa],
+    [idKelas, idMahasiswa, idMateri, idMateri],
   );
-  return normalisasiNilai(rows[0] || null);
+  if (!rows[0]) return null;
+  return { ...rows[0], masih_anggota: Boolean(rows[0].masih_anggota) };
 }
 
 export async function cariPengumpulanMilikDosenById(idPengumpulan, idDosen) {

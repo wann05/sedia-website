@@ -89,13 +89,40 @@ export async function getDetailPengumpulanDosen(idDosen, idMateri, idMahasiswa) 
     throw new AppError('Tugas tidak ditemukan', 404, 'NOT_FOUND');
   }
 
-  const pengumpulan = await pengumpulanModel.cariDetailPengumpulanDosen(materi.id_materi, mahasiswaId);
-  if (!pengumpulan) {
-    throw new AppError('Pengumpulan tidak ditemukan', 404, 'NOT_FOUND');
+  const mahasiswa = await pengumpulanModel.cariProfilMahasiswaDiTugas(
+    materi.id_kelas,
+    materi.id_materi,
+    mahasiswaId,
+  );
+  if (!mahasiswa) {
+    throw new AppError('Mahasiswa tidak ditemukan di kelas ini', 404, 'NOT_FOUND');
   }
 
-  const lampiran = await pengumpulanModel.daftarLampiranPengumpulan(pengumpulan.id_pengumpulan);
-  return { ...pengumpulan, materi, lampiran };
+  const pengumpulan = await pengumpulanModel.cariPengumpulanMahasiswa(materi.id_materi, mahasiswaId);
+  const lampiran = pengumpulan
+    ? await pengumpulanModel.daftarLampiranPengumpulan(pengumpulan.id_pengumpulan)
+    : [];
+
+  return {
+    id_pengumpulan: pengumpulan?.id_pengumpulan ?? null,
+    id_materi: materi.id_materi,
+    id_mahasiswa: mahasiswa.id_mahasiswa,
+    id_user: mahasiswa.id_user,
+    nama: mahasiswa.nama,
+    nim: mahasiswa.nim,
+    angkatan: mahasiswa.angkatan,
+    email: mahasiswa.email,
+    masih_anggota: mahasiswa.masih_anggota,
+    status: pengumpulan?.status ?? null,
+    waktu_pengumpulan: pengumpulan?.waktu_pengumpulan ?? null,
+    catatan_mahasiswa: pengumpulan?.catatan_mahasiswa ?? null,
+    nilai: pengumpulan?.nilai ?? null,
+    catatan_dosen: pengumpulan?.catatan_dosen ?? null,
+    dinilai_pada: pengumpulan?.dinilai_pada ?? null,
+    pengumpulan: pengumpulan ? { ...pengumpulan, lampiran } : null,
+    materi,
+    lampiran,
+  };
 }
 
 export async function simpanPenilaianDosen(idDosen, idPengumpulan, body) {

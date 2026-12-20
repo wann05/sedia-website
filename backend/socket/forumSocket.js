@@ -15,6 +15,27 @@ function validPayload(payload) {
   return true;
 }
 
+export function autentikasiSocket(socket, next) {
+  const token = socket.handshake.auth?.token;
+  if (!token || typeof token !== 'string') {
+    next(new Error('Token tidak ditemukan'));
+    return;
+  }
+
+  try {
+    const payload = jwt.verify(token, env.JWT_SECRET);
+    if (!validPayload(payload)) {
+      next(new Error('Token tidak valid'));
+      return;
+    }
+    socket.data.user = payload;
+    next();
+  } catch (err) {
+    const pesan = err.name === 'TokenExpiredError' ? 'Token kedaluwarsa' : 'Token tidak valid';
+    next(new Error(pesan));
+  }
+}
+
 export function keluarkanUserDariRoomKelas(io, idKelas, idUser) {
   if (!io) return;
   const room = namaRoomKelas(Number(idKelas));
@@ -29,28 +50,12 @@ export function keluarkanUserDariRoomKelas(io, idKelas, idUser) {
   }
 }
 
+export function hapusRoomForumKelas(io, idKelas) {
+  if (!io) return;
+  io.in(namaRoomKelas(Number(idKelas))).socketsLeave(namaRoomKelas(Number(idKelas)));
+}
+
 export default function pasangForumSocket(io) {
-  io.use((socket, next) => {
-    const token = socket.handshake.auth?.token;
-    if (!token || typeof token !== 'string') {
-      next(new Error('Token tidak ditemukan'));
-      return;
-    }
-
-    try {
-      const payload = jwt.verify(token, env.JWT_SECRET);
-      if (!validPayload(payload)) {
-        next(new Error('Token tidak valid'));
-        return;
-      }
-      socket.data.user = payload;
-      next();
-    } catch (err) {
-      const pesan = err.name === 'TokenExpiredError' ? 'Token kedaluwarsa' : 'Token tidak valid';
-      next(new Error(pesan));
-    }
-  });
-
   io.on('connection', (socket) => {
     socket.on('forum:gabung', async (idKelas, callback) => {
       try {

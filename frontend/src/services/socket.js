@@ -11,7 +11,7 @@ function alamatSocket() {
   }
 }
 
-export function buatSocketForum() {
+export function buatSocket() {
   if (USE_MOCK) return null;
   const token = localStorage.getItem('token');
   if (!token) return null;
@@ -22,9 +22,11 @@ export function buatSocketForum() {
   });
 }
 
-export function tambahPesanUnik(daftar, pesanBaru) {
+export const buatSocketForum = buatSocket;
+
+export function tambahPesanUnik(daftar, pesanBaru, kunciId = 'id_pesan') {
   if (!pesanBaru) return daftar;
-  if (daftar.some((item) => item.id_pesan === pesanBaru.id_pesan)) {
+  if (daftar.some((item) => item[kunciId] === pesanBaru[kunciId])) {
     return daftar;
   }
   return [...daftar, pesanBaru];

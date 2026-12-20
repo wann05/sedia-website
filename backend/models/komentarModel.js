@@ -12,19 +12,6 @@ export async function cariInfoMateri(idMateri) {
   return rows[0] || null;
 }
 
-export async function cariPengumpulanUntukKomentarDosen(idPengumpulan, idDosen) {
-  const [rows] = await db.query(
-    `SELECT pt.id_pengumpulan, pt.id_materi, pt.id_mahasiswa, mk.id_kelas, mk.tipe
-     FROM pengumpulan_tugas pt
-     JOIN materi_kelas mk ON mk.id_materi = pt.id_materi
-     JOIN kelas k ON k.id_kelas = mk.id_kelas
-     WHERE pt.id_pengumpulan = ? AND k.id_dosen = ?
-     LIMIT 1`,
-    [idPengumpulan, idDosen],
-  );
-  return rows[0] || null;
-}
-
 export async function adaRiwayatMahasiswaDiTugas(idMateri, idMahasiswa) {
   const [rows] = await db.query(
     `SELECT 1 FROM pengumpulan_tugas WHERE id_materi = ? AND id_mahasiswa = ?

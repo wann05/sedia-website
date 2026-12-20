@@ -408,11 +408,25 @@ export const mockDb = {
     await delay();
     const materi = db.materi.find((m) => m.id_materi === Number(id_materi));
     if (!materi) throw new Error('Tugas tidak ditemukan.');
-    const p = db.pengumpulan.find((x) => x.id_materi === Number(id_materi) && x.id_mahasiswa === Number(id_mahasiswa) && x.status === 'dikumpulkan');
-    if (!p) throw new Error('Pengumpulan tidak ditemukan.');
-    const mhs = mahasiswaDetail(p.id_mahasiswa) || { id_mahasiswa: p.id_mahasiswa, nama: '-', nim: '-', angkatan: '-' };
-    const lampiran = lampiranPengumpulan(p.id_pengumpulan);
-    return clone({ ...p, ...mhs, materi, lampiran });
+    const mhs = mahasiswaDetail(id_mahasiswa);
+    if (!mhs) throw new Error('Mahasiswa tidak ditemukan.');
+    const p = db.pengumpulan.find((x) => x.id_materi === Number(id_materi) && x.id_mahasiswa === Number(id_mahasiswa));
+    const lampiran = p ? lampiranPengumpulan(p.id_pengumpulan) : [];
+    const pengumpulan = p ? { ...p, lampiran } : null;
+    return clone({
+      id_pengumpulan: p?.id_pengumpulan ?? null,
+      id_materi: materi.id_materi,
+      ...mhs,
+      status: p?.status ?? null,
+      waktu_pengumpulan: p?.waktu_pengumpulan ?? null,
+      catatan_mahasiswa: p?.catatan_mahasiswa ?? null,
+      nilai: p?.nilai ?? null,
+      catatan_dosen: p?.catatan_dosen ?? null,
+      dinilai_pada: p?.dinilai_pada ?? null,
+      pengumpulan,
+      materi,
+      lampiran,
+    });
   },
 
   async simpanPenilaian(id_pengumpulan, payload) {
@@ -428,16 +442,33 @@ export const mockDb = {
     return clone(db.pengumpulan[idx]);
   },
 
-  async getKomentarPribadi(id_pengumpulan) {
+  async getKomentarPribadi(id_materi, id_mahasiswa) {
     await delay();
-    return clone(komentarDenganUser(id_pengumpulan));
+    const p = db.pengumpulan.find((x) => x.id_materi === Number(id_materi) && x.id_mahasiswa === Number(id_mahasiswa));
+    if (!p) return [];
+    return clone(komentarDenganUser(p.id_pengumpulan));
   },
 
-  async kirimKomentarPribadi(id_pengumpulan, isi_komentar) {
+  async kirimKomentarPribadi(id_materi, id_mahasiswa, isi_komentar) {
     await delay();
+    let p = db.pengumpulan.find((x) => x.id_materi === Number(id_materi) && x.id_mahasiswa === Number(id_mahasiswa));
+    if (!p) {
+      p = {
+        id_pengumpulan: nextId(),
+        id_materi: Number(id_materi),
+        id_mahasiswa: Number(id_mahasiswa),
+        status: 'draft',
+        catatan_mahasiswa: '',
+        waktu_pengumpulan: null,
+        nilai: null,
+        catatan_dosen: null,
+        dinilai_pada: null,
+      };
+      db.pengumpulan.push(p);
+    }
     const row = {
       id_komentar: nextId(),
-      id_pengumpulan: Number(id_pengumpulan),
+      id_pengumpulan: p.id_pengumpulan,
       id_user: currentDosen.id_user,
       isi_komentar,
       created_at: new Date().toISOString(),

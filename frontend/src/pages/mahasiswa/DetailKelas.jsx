@@ -1,12 +1,12 @@
-import { ArrowLeft, School } from 'lucide-react';
+import { School } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import Button from '../../components/ui/Button';
+import { useParams, useSearchParams } from 'react-router-dom';
 import Card from '../../components/ui/Card';
 import CopyButton from '../../components/ui/CopyButton';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
 import ToggleTabs from '../../components/ui/ToggleTabs';
+import TombolKembali from '../../components/ui/TombolKembali';
 import { getDetailKelasMahasiswa, getDaftarMateriMahasiswa } from '../../services/mahasiswaService';
 import AnggotaTab from './tabs/AnggotaTab';
 import ForumTab from './tabs/ForumTab';
@@ -22,11 +22,18 @@ const tabs = [
 
 export default function DetailKelas() {
   const { idKelas } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [kelas, setKelas] = useState(null);
   const [materi, setMateri] = useState([]);
-  const [tab, setTab] = useState('semua');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const rawTab = searchParams.get('tab');
+  const tab = tabs.some((t) => t.value === rawTab) ? rawTab : 'semua';
+
+  const handleChangeTab = (nextTab) => {
+    setSearchParams(nextTab === 'semua' ? {} : { tab: nextTab }, { replace: true });
+  };
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -63,24 +70,20 @@ export default function DetailKelas() {
   }
 
   return (
-    <div className="space-y-5">
-      <Link to="/mahasiswa/kelas" className="inline-flex">
-        <Button variant="ghost" size="sm">
-          <ArrowLeft size={15} aria-hidden="true" />
-          Daftar Kelas
-        </Button>
-      </Link>
-
+    <div className="anim-fade space-y-5">
       <Card className="p-5 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-normal text-neutral-900 sm:text-3xl">{kelas.nama_kelas}</h1>
-            <p className="mt-1 text-sm text-neutral-500">
-              {kelas.semester} · {kelas.tahun_ajaran}
-            </p>
+          <div className="flex items-start gap-3">
+            <TombolKembali fallback="/mahasiswa/kelas" />
+            <div>
+              <h1 className="text-2xl font-semibold text-neutral-900 sm:text-3xl">{kelas.nama_kelas}</h1>
+              <p className="mt-1 text-sm text-neutral-500">
+                {kelas.semester} · {kelas.tahun_ajaran}
+              </p>
+            </div>
           </div>
           <div className="flex items-center gap-1">
-            <span className="font-mono text-sm tracking-wide text-neutral-700">{kelas.kode_kelas}</span>
+            <span className="text-sm font-medium tracking-wide text-neutral-700 tabular-nums">{kelas.kode_kelas}</span>
             <CopyButton value={kelas.kode_kelas} />
           </div>
         </div>
@@ -98,10 +101,10 @@ export default function DetailKelas() {
       </Card>
 
       <div className="overflow-x-auto">
-        <ToggleTabs tabs={tabs} value={tab} onChange={setTab} />
+        <ToggleTabs tabs={tabs} value={tab} onChange={handleChangeTab} />
       </div>
 
-      <div>
+      <div key={tab} className="anim-fade">
         {tab === 'semua' ? <SemuaTab items={materi} /> : null}
         {tab === 'tugas' ? <TugasTab items={materi} /> : null}
         {tab === 'forum' ? <ForumTab idKelas={idKelas} jumlahAnggota={kelas.jumlah_anggota ?? 0} /> : null}

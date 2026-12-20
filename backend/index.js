@@ -10,7 +10,8 @@ import authRoutes from './routes/authRoutes.js';
 import dosenRoutes from './routes/dosenRoutes.js';
 import mahasiswaRoutes from './routes/mahasiswaRoutes.js';
 import sharedRoutes from './routes/sharedRoutes.js';
-import pasangForumSocket from './socket/forumSocket.js';
+import pasangForumSocket, { autentikasiSocket } from './socket/forumSocket.js';
+import pasangKomentarSocket from './socket/komentarSocket.js';
 import AppError from './utils/AppError.js';
 
 const app = express();
@@ -44,7 +45,9 @@ const io = new Server(server, {
   cors: { origin: env.FRONTEND_URL, methods: ['GET', 'POST'] },
 });
 app.set('io', io);
+io.use(autentikasiSocket);
 pasangForumSocket(io);
+pasangKomentarSocket(io);
 
 server.listen(env.PORT, () => {
   console.log(`Server SEDIA berjalan di port ${env.PORT}`);

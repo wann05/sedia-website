@@ -7,6 +7,7 @@ import CopyButton from '../../components/ui/CopyButton';
 import EmptyState from '../../components/ui/EmptyState';
 import LoadingBlock from '../../components/ui/LoadingBlock';
 import GabungKelasModal from '../../components/kelas/GabungKelasModal';
+import { useAnimasiAwal } from '../../hooks/useAnimasiAwal';
 import { getKelasMahasiswa } from '../../services/mahasiswaService';
 
 export default function DaftarKelas() {
@@ -14,6 +15,7 @@ export default function DaftarKelas() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const animasiAwal = useAnimasiAwal(!loading && kelasList.length > 0);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -37,7 +39,7 @@ export default function DaftarKelas() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-normal text-neutral-900 sm:text-3xl">Daftar Kelas</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900 sm:text-3xl">Daftar Kelas</h1>
           <p className="mt-1 text-sm text-neutral-500">Kelas yang sedang Anda ikuti.</p>
         </div>
         <Button onClick={() => setModalOpen(true)}>
@@ -62,12 +64,16 @@ export default function DaftarKelas() {
           />
         </Card>
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {kelasList.map((kelas) => (
-            <Card key={kelas.id_kelas} className="flex flex-col p-5 sm:p-6">
+        <div className="anim-fade grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {kelasList.map((kelas, index) => (
+            <Card
+              key={kelas.id_kelas}
+              style={animasiAwal ? { '--stagger': Math.min(index, 7) } : undefined}
+              className={`${animasiAwal ? 'anim-butir ' : ''}flex flex-col p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-neutral-300 hover:shadow-sm sm:p-6`}
+            >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <h2 className="truncate text-xl font-normal text-neutral-900">{kelas.nama_kelas}</h2>
+                  <h2 className="truncate text-xl font-semibold text-neutral-900">{kelas.nama_kelas}</h2>
                   <p className="mt-1 text-sm text-neutral-500">
                     {kelas.semester} · {kelas.tahun_ajaran}
                   </p>
@@ -90,7 +96,7 @@ export default function DaftarKelas() {
 
               <div className="mt-5 flex items-center justify-between gap-3 border-t border-neutral-200 pt-4">
                 <div className="flex items-center gap-1">
-                  <span className="font-mono text-sm tracking-wide text-neutral-700">{kelas.kode_kelas}</span>
+                  <span className="text-sm font-medium tracking-wide text-neutral-700 tabular-nums">{kelas.kode_kelas}</span>
                   <CopyButton value={kelas.kode_kelas} />
                 </div>
                 <Link to={`/mahasiswa/kelas/${kelas.id_kelas}`}>

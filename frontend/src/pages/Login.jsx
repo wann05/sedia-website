@@ -66,13 +66,13 @@ export default function Login() {
         <div className="mb-6 flex items-center justify-center gap-3">
           <Sun size={30} strokeWidth={1.25} className="text-neutral-900" aria-hidden="true" />
           <div>
-            <p className="text-2xl font-normal text-neutral-900">SEDIA</p>
+            <p className="text-2xl font-bold tracking-tight text-neutral-900">SEDIA</p>
             <p className="text-xs text-neutral-500">Sistem Evaluasi Dosen dan Informasi Akademik</p>
           </div>
         </div>
 
         <Card className="p-6 sm:p-8">
-          <h1 className="text-2xl font-normal text-neutral-900">Masuk</h1>
+          <h1 className="text-2xl font-semibold text-neutral-900">Masuk</h1>
           <p className="mt-1 text-sm text-neutral-500">Pilih peran, lalu masukkan kredensial Anda.</p>
 
           <div className="mt-6">
@@ -91,7 +91,7 @@ export default function Login() {
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                   placeholder="nama@sedia.ac.id"
-                  className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+                  className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-10 pr-3.5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-200 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
                 />
               </div>
             </div>
@@ -107,7 +107,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                   placeholder="Masukkan kata sandi"
-                  className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+                  className="w-full rounded-xl border border-neutral-200 bg-white py-2.5 pl-10 pr-11 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-200 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
                 />
                 <button
                   type="button"
@@ -120,7 +120,7 @@ export default function Login() {
               </div>
             </div>
 
-            {error ? <p className="rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p> : null}
+            {error ? <p className="anim-fade rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p> : null}
 
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? 'Memeriksa...' : 'Masuk'}

@@ -74,7 +74,7 @@ export default function FormKelasModal({ open, onClose }) {
   };
 
   const inputClass = (hasError) =>
-    `w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5 ${
+    `w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-neutral-900/5 ${
       hasError ? 'border-neutral-900' : 'border-neutral-200 focus:border-neutral-400'
     }`;
 
@@ -86,7 +86,7 @@ export default function FormKelasModal({ open, onClose }) {
       footer={
         <>
           <Button variant="secondary" onClick={handleClose} disabled={loading}>Batal</Button>
-          <Button onClick={handleSubmit} disabled={loading}>{loading ? 'Menyimpan...' : 'Simpan'}</Button>
+          <Button onClick={handleSubmit} className="min-w-[118px]" disabled={loading}>{loading ? 'Menyimpan...' : 'Simpan'}</Button>
         </>
       }
     >
@@ -101,7 +101,7 @@ export default function FormKelasModal({ open, onClose }) {
             className={inputClass(errors.nama_kelas)}
             placeholder="Contoh: Basis Data A"
           />
-          {errors.nama_kelas ? <p className="mt-1 text-xs text-neutral-900">{errors.nama_kelas}</p> : null}
+          {errors.nama_kelas ? <p className="anim-fade mt-1 text-xs text-neutral-900">{errors.nama_kelas}</p> : null}
         </div>
 
         <div>
@@ -123,7 +123,7 @@ export default function FormKelasModal({ open, onClose }) {
               placeholder="2026/2027"
               className={inputClass(errors.tahun_ajaran)}
             />
-            {errors.tahun_ajaran ? <p className="mt-1 text-xs text-neutral-900">{errors.tahun_ajaran}</p> : null}
+            {errors.tahun_ajaran ? <p className="anim-fade mt-1 text-xs text-neutral-900">{errors.tahun_ajaran}</p> : null}
           </div>
           <div>
             <label htmlFor="kode_kelas" className="mb-1.5 block text-sm font-medium text-neutral-800">Kode Kelas</label>
@@ -140,11 +140,11 @@ export default function FormKelasModal({ open, onClose }) {
                 <RefreshCw size={16} />
               </Button>
             </div>
-            {errors.kode_kelas ? <p className="mt-1 text-xs text-neutral-900">{errors.kode_kelas}</p> : null}
+            {errors.kode_kelas ? <p className="anim-fade mt-1 text-xs text-neutral-900">{errors.kode_kelas}</p> : null}
           </div>
         </div>
 
-        {serverError ? <p className="rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{serverError}</p> : null}
+        {serverError ? <p className="anim-fade rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{serverError}</p> : null}
       </div>
     </Modal>
   );

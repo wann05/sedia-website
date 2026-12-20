@@ -5,12 +5,14 @@ import Badge from '../../../components/ui/Badge';
 import Card from '../../../components/ui/Card';
 import EmptyState from '../../../components/ui/EmptyState';
 import LoadingBlock from '../../../components/ui/LoadingBlock';
+import { useAnimasiAwal } from '../../../hooks/useAnimasiAwal';
 import { getAnggotaKelasMahasiswa } from '../../../services/mahasiswaService';
 
 export default function AnggotaTab({ idKelas }) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const animasiAwal = useAnimasiAwal(!loading && Boolean(data?.mahasiswa?.length));
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -42,7 +44,7 @@ export default function AnggotaTab({ idKelas }) {
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,320px),minmax(0,1fr)]">
+    <div className="anim-fade grid gap-5 lg:grid-cols-[minmax(0,320px),minmax(0,1fr)]">
       <Card className="p-6 sm:p-8">
         <p className="text-sm text-neutral-500">Dosen Pengampu</p>
         {data?.dosen?.length ? (
@@ -65,13 +67,17 @@ export default function AnggotaTab({ idKelas }) {
 
       <Card className="p-6 sm:p-8">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-2xl font-normal text-neutral-900">Mahasiswa</h2>
+          <h2 className="text-2xl font-semibold text-neutral-900">Mahasiswa</h2>
           <Badge>{data?.mahasiswa?.length ?? 0}</Badge>
         </div>
         {data?.mahasiswa?.length ? (
           <div className="mt-5 divide-y divide-neutral-200 rounded-2xl border border-neutral-200">
-            {data.mahasiswa.map((mhs) => (
-              <div key={mhs.id_mahasiswa} className="flex items-center gap-3 px-4 py-3">
+            {data.mahasiswa.map((mhs, index) => (
+              <div
+                key={mhs.id_mahasiswa}
+                style={animasiAwal ? { '--stagger': Math.min(index, 7) } : undefined}
+                className={`${animasiAwal ? 'anim-butir ' : ''}flex items-center gap-3 px-4 py-3 transition-colors duration-150 hover:bg-neutral-50/60`}
+              >
                 <Avatar nama={mhs.nama} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-neutral-900">{mhs.nama}</p>

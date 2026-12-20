@@ -27,7 +27,8 @@ export function formatJam(value) {
   if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '-';
-  return date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function formatTanggalHeader(date = new Date()) {
@@ -35,6 +36,15 @@ export function formatTanggalHeader(date = new Date()) {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
+    year: 'numeric',
+  });
+}
+
+export function formatTanggalHeaderRingkas(date = new Date()) {
+  return date.toLocaleDateString('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
     year: 'numeric',
   });
 }
@@ -57,6 +67,10 @@ export function tanggalInputValue(value) {
   if (Number.isNaN(date.getTime())) return '';
   const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function waktuLokalInputSekarang() {
+  return tanggalInputValue(new Date());
 }
 
 export function isSameDay(a, b) {

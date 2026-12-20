@@ -2,7 +2,7 @@ import db from '../config/db.js';
 import * as materiModel from '../models/materiModel.js';
 import AppError from '../utils/AppError.js';
 import { idPositif, teksOpsional, teksWajib } from '../utils/validasi.js';
-import { parseTanggalWajib } from '../utils/waktu.js';
+import { parseTanggalWajib, pastikanDeadlineTidakLampau, samaMenit } from '../utils/waktu.js';
 import { hapusDaftarBerkas, metadataBerkasMulter } from './berkasService.js';
 import { pastikanKelasMilikDosen } from './kelasService.js';
 
@@ -89,6 +89,10 @@ export async function buatMateri(idDosen, idKelas, body, files = []) {
   }
 
   const data = validasiDataMateri(tipe, body);
+  if (tipe === 'tugas') {
+    const [[waktuRow]] = await db.query('SELECT NOW() AS sekarang');
+    pastikanDeadlineTidakLampau(data.deadline, waktuRow.sekarang);
+  }
   const berkasBaru = files.map(metadataBerkasMulter);
 
   const conn = await db.getConnection();
@@ -123,6 +127,14 @@ export async function ubahMateri(idDosen, idMateri, body, files = []) {
   }
 
   const data = validasiDataMateri(existing.tipe, body);
+  if (existing.tipe === 'tugas') {
+    const [[waktuRow]] = await db.query('SELECT NOW() AS sekarang');
+    pastikanDeadlineTidakLampau(data.deadline, waktuRow.sekarang, existing.deadline);
+    if (samaMenit(data.deadline, existing.deadline)) {
+      // Pertahankan nilai deadline asli beserta detiknya jika tidak diubah pengguna.
+      data.deadline = existing.deadline;
+    }
+  }
   const hapusIds = parseDaftarIdHapus(body?.hapus_lampiran);
   const berkasBaru = files.map(metadataBerkasMulter);
 
