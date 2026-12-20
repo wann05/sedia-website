@@ -1,0 +1,149 @@
+import { MessageSquare, Send } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import Button from '../ui/Button';
+import Card from '../ui/Card';
+import EmptyState from '../ui/EmptyState';
+import { formatJam, formatTanggalPemisah, formatTanggalWaktu, isSameDay } from '../../utils/format';
+
+// Komponen chat bersama untuk forum kelas dan komentar pribadi.
+export default function ChatThread({
+  messages = [],
+  currentUserId,
+  onSend,
+  sending = false,
+  error = '',
+  header,
+  icon: Icon = MessageSquare,
+  title,
+  description,
+  fieldId,
+  fieldLabel,
+  hideFieldLabel = false,
+  placeholder = 'Tulis pesan...',
+  sendLabel = 'Kirim',
+  showSendIcon = false,
+  kirimDenganEnter = false,
+  showDateSeparator = false,
+  timeFormat = 'waktu',
+  emptyTitle = 'Belum ada pesan',
+  emptyDescription = 'Mulai percakapan.',
+  className = 'flex min-h-[520px] flex-col p-6 sm:p-8',
+  listClassName = 'mt-5 max-h-[420px] flex-1 space-y-4 overflow-y-auto pr-1',
+  headerClassName = 'pb-5',
+  footerClassName = 'mt-5 border-t border-neutral-200 pt-5',
+  bubbleClassName = 'max-w-[85%] sm:max-w-[82%]',
+  errorPlacement = 'before-footer',
+}) {
+  const [draft, setDraft] = useState('');
+  const areaRef = useRef(null);
+
+  useEffect(() => {
+    const el = areaRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [messages.length]);
+
+  const handleKirim = async () => {
+    const isi = draft.trim();
+    if (!isi || sending) return;
+    try {
+      await onSend(isi);
+      setDraft('');
+    } catch {
+      // Kesalahan ditampilkan oleh halaman pemanggil melalui prop error.
+    }
+  };
+
+  let tanggalTerakhir = null;
+
+  return (
+    <Card className={className}>
+      {header ? (
+        <div className={headerClassName}>{header}</div>
+      ) : (
+        <div className={headerClassName}>
+          <div className="flex items-center gap-2">
+            <Icon size={18} className="text-neutral-700" aria-hidden="true" />
+            <h2 className="text-2xl font-normal text-neutral-900">{title}</h2>
+          </div>
+          {description ? <p className="mt-1 text-sm text-neutral-500">{description}</p> : null}
+        </div>
+      )}
+
+      <div ref={areaRef} className={listClassName}>
+        {messages.length === 0 ? (
+          <EmptyState icon={Icon} title={emptyTitle} description={emptyDescription} />
+        ) : (
+          messages.map((item) => {
+            const tampilPemisah = showDateSeparator && (!tanggalTerakhir || !isSameDay(tanggalTerakhir, item.created_at));
+            tanggalTerakhir = item.created_at;
+            const milikSaya = item.id_user === currentUserId;
+            const bubbleClass = milikSaya
+              ? 'bg-neutral-900 text-white'
+              : 'border border-neutral-200 bg-white text-neutral-900';
+            const metaClass = milikSaya ? 'text-neutral-300' : 'text-neutral-500';
+
+            return (
+              <div key={item.id_komentar || item.id_pesan} className="space-y-4">
+                {tampilPemisah ? (
+                  <div className="flex items-center gap-3">
+                    <div className="h-px flex-1 bg-neutral-200" />
+                    <span className="text-xs font-medium text-neutral-500">{formatTanggalPemisah(item.created_at)}</span>
+                    <div className="h-px flex-1 bg-neutral-200" />
+                  </div>
+                ) : null}
+                <div className={`flex ${milikSaya ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`${bubbleClassName} rounded-2xl px-4 py-3 ${bubbleClass}`}>
+                    <div className={`flex flex-wrap items-center gap-2 text-xs ${metaClass}`}>
+                      <span className="font-medium">{item.nama}</span>
+                      <span>·</span>
+                      <span>{item.role}</span>
+                    </div>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-6">{item.isi_komentar || item.isi_pesan}</p>
+                    <p className="mt-2 text-[11px] text-neutral-400" title={formatTanggalWaktu(item.created_at)}>
+                      {timeFormat === 'jam' ? formatJam(item.created_at) : formatTanggalWaktu(item.created_at)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {error && errorPlacement === 'after-list' ? (
+        <p className="mt-4 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p>
+      ) : null}
+      {error && errorPlacement === 'before-footer' ? (
+        <p className="mb-3 rounded-xl border border-neutral-900 bg-neutral-50 px-3 py-2 text-sm text-neutral-900">{error}</p>
+      ) : null}
+
+      <div className={footerClassName}>
+        {hideFieldLabel ? (
+          <label htmlFor={fieldId} className="sr-only">{fieldLabel || 'Tulis pesan'}</label>
+        ) : (
+          <label htmlFor={fieldId} className="mb-1.5 block text-sm font-medium text-neutral-800">{fieldLabel}</label>
+        )}
+        <div className="flex items-end gap-3">
+          <textarea
+            id={fieldId}
+            rows={2}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (kirimDenganEnter && e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleKirim().catch(() => {});
+              }
+            }}
+            placeholder={placeholder}
+            className="w-full resize-none rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5"
+          />
+          <Button onClick={handleKirim} disabled={!draft.trim() || sending} aria-label={sendLabel}>
+            {showSendIcon ? <Send size={16} aria-hidden="true" /> : null}
+            {sendLabel}
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}

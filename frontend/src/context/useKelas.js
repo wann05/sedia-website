@@ -1,0 +1,1 @@
+export { useKelas } from './kelasStore';
